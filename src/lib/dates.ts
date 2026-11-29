@@ -1,4 +1,4 @@
-import { PROFILE, WEEKLY_SCHEDULE } from '../data/editalData';
+import { PLAN_BREAKS, PROFILE, WEEKLY_SCHEDULE } from '../data/editalData';
 
 /** yyyy-mm-dd no fuso local do navegador. */
 export function toISODate(d: Date): string {
@@ -34,7 +34,7 @@ export function planWeekOneMonday(): Date {
 }
 
 export interface PlanWeek {
-  index: number; // 1..9
+  index: number; // 1..n
   monday: Date;
   sunday: Date;
   days: Date[]; // seg..dom
@@ -61,7 +61,15 @@ export function currentWeekIndex(now = new Date()): number {
   return found ? found.index : weeks.length;
 }
 
-function plannedMinutesForDate(d: Date): number {
+/** Pausa do plano (ex.: viagem) que contém a data, se houver. */
+export function planBreakFor(d: Date) {
+  const iso = toISODate(d);
+  return PLAN_BREAKS.find((b) => iso >= b.start && iso <= b.end);
+}
+
+/** Minutos previstos na grade para a data (zero em pausas do plano). Não verifica início nem prova. */
+export function plannedMinutesForDate(d: Date): number {
+  if (planBreakFor(d)) return 0;
   const day = WEEKLY_SCHEDULE.find((s) => s.weekday === d.getDay());
   return day ? day.blocks.reduce((a, b) => a + b.minutes, 0) : 0;
 }

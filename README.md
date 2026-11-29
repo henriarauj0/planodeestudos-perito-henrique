@@ -1,18 +1,18 @@
 # Dashboard do Concurseiro — PC-AC · Perito Criminal · Área 04 (Informática Forense)
 
-Ficha pessoal de planejamento e controle de estudos para o concurso da Polícia Civil do Estado do Acre, regido pelo Edital nº 001 SEAD/PCAC, de 05/11/2026, com banca IDECAN. A prova objetiva e a discursiva serão aplicadas em 24/01/2027, das 07h00 às 12h00, no horário do Acre (item 10.1 e Anexo II do edital). O plano vai de 24/11/2026 até a véspera da prova: são 9 semanas e 19 horas líquidas por semana, com meta de 168 horas.
+Ficha pessoal de planejamento e controle de estudos para o concurso da Polícia Civil do Estado do Acre, regido pelo Edital nº 001 SEAD/PCAC, de 05/11/2026, com banca IDECAN. A prova objetiva e a discursiva serão aplicadas em 24/01/2027, das 07h00 às 12h00, no horário do Acre (item 10.1 e Anexo II do edital). O plano foi replanejado para começar em 30/11/2026 e vai até a véspera da prova (23/01/2027): são 8 semanas, com 19 horas líquidas em cada semana cheia. De 11/12 a 23/12/2026 (datas inclusivas) há uma pausa por viagem, sem estudo previsto. Descontada a viagem, a meta é de 117 horas, calculada automaticamente a partir da grade.
 
 > Projeto de uso pessoal e não oficial. Não tem vínculo com a Polícia Civil do Acre, com a SEAD nem com o IDECAN. Confira sempre as retificações publicadas em idecan.org.br e no Diário Oficial do Estado.
 
 ## Funcionalidades
 
-**Painel superior.** Mostra a contagem regressiva até a prova e três indicadores. O progresso do edital é ponderado por questões × peso. As horas líquidas aparecem sobre a meta de 168h, com o saldo em relação ao previsto até hoje. A taxa de acerto é dividida por bloco, com alerta para cada disciplina abaixo da meta pessoal (padrão de 60%) e uma projeção da nota na objetiva.
+**Painel superior.** Mostra a contagem regressiva até a prova e três indicadores. O progresso do edital é ponderado por questões × peso. As horas líquidas aparecem sobre a meta de 117h, com o saldo em relação ao previsto até hoje. A taxa de acerto é dividida por bloco, com alerta para cada disciplina abaixo da meta pessoal (padrão de 60%) e uma projeção da nota na objetiva.
 
-**Aba 01, Cronograma & Timer.** Traz a grade das 9 semanas, com dois blocos por dia de segunda a sexta, quatro blocos no sábado e os domingos de simulado quinzenal (06/12, 20/12, 03/01 e 17/01). Cada bloco abre um Pomodoro (50/10, ajustável) ou um cronômetro progressivo. Ao finalizar, o tempo líquido é somado às métricas e você registra questões feitas e certas. Também mostra o histórico de sessões e o card "Tempo do plano × peso na nota", que compara a fatia de horas de cada disciplina com a fatia de pontos.
+**Aba 01, Cronograma & Timer.** Traz a grade das 8 semanas, com dois blocos por dia de segunda a sexta, quatro blocos no sábado e os domingos de simulado (06/12, 03/01, 10/01 e 17/01). O simulado de 20/12 caiu na viagem e foi transferido para 10/01. Os dias de viagem aparecem esmaecidos e sem blocos; se houver estudo nesse período, ele pode ser lançado pelo registro avulso e entra no total de horas. Cada bloco abre um Pomodoro (50/10, ajustável) ou um cronômetro progressivo. Ao finalizar, o tempo líquido é somado às métricas e você registra questões feitas e certas. Também mostra o histórico de sessões e o card "Tempo do plano × peso na nota", que compara a fatia de horas de cada disciplina com a fatia de pontos.
 
 **Aba 02, Edital Verticalizado.** São 107 tópicos do Anexo III, agrupados por bloco e disciplina. Cada tópico tem marcação de Teoria, Revisão 1 e Revisão 2, campos de questões, percentual de acerto e um painel de notas com resumo, caderno de erros e links. Tópicos que não estavam na lista original levam a etiqueta `+ EDITAL`. A aba tem busca e filtros (sem teoria, revisão pendente, abaixo da meta, com notas).
 
-**Aba 03, Simulados & Discursivas.** Tabela de simulados com cálculo da nota /200 e verificação do corte, gráfico de evolução nas 9 semanas e checklist de 16 temas de discursiva de Informática Forense, que aceita temas próprios.
+**Aba 03, Simulados & Discursivas.** Tabela de simulados com cálculo da nota /200 e verificação do corte, gráfico de evolução nas 8 semanas, com a faixa da viagem sombreada, e checklist de 16 temas de discursiva de Informática Forense, que aceita temas próprios.
 
 **Backup.** Os botões "Exportar Dados (.json)" e "Importar Dados (.json)" ficam no topo da página. A importação mostra um resumo e pede confirmação antes de substituir os dados.
 
@@ -100,12 +100,12 @@ O progresso (checkboxes, questões, notas, sessões, simulados e discursivas) fi
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `src/data/editalData.ts` | Dados fixos: perfil, pesos, regras de corte, disciplinas e tópicos do Anexo III, prioridades, grade semanal, domingos de simulado e temas de discursiva |
+| `src/data/editalData.ts` | Dados fixos: perfil, pesos, regras de corte, disciplinas e tópicos do Anexo III, prioridades, grade semanal, pausas do plano (viagem), domingos de simulado e temas de discursiva |
 | `src/types.ts` | Tipos do domínio e do estado persistido |
 | `src/hooks/useStudyStore.tsx` | Estado global, persistência em LocalStorage, backup e restauração |
 | `src/hooks/useActiveTimer.ts` | Cronômetro e Pomodoro. O estado é persistido, então recarregar a página não perde a sessão |
 | `src/lib/metrics.ts` | Progresso ponderado, taxas de acerto, projeção de nota e pontuação de simulados |
-| `src/lib/dates.ts` | Semanas do plano e horas previstas até a data |
+| `src/lib/dates.ts` | Semanas do plano, pausas e horas previstas até a data (a meta total sai daqui) |
 | `src/lib/theme.ts` | Escala de cinza por bloco e rótulos de prioridade |
 | `src/components/ui/*` | Componentes base (botão, card, etiqueta, modal, drawer, abas, indicador de acerto, destaque de referências legais) |
 | `src/components/dashboard/*` | Cabeçalho, contagem regressiva, indicadores e backup |
@@ -125,4 +125,4 @@ O percentual de acerto usa três faixas: vermelho abaixo de 60%, âmbar de 60% a
 
 ## Personalização
 
-A grade semanal, os tópicos, as prioridades e os temas de discursiva ficam em `src/data/editalData.ts`. Para mudar a divisão estimada das questões específicas, edite o campo `questions` das disciplinas `ti` e `crim`. Nos blocos que atendem mais de uma disciplina, o campo `allocation` define como os minutos se dividem no card "Tempo do plano × peso na nota".
+A grade semanal, os tópicos, as prioridades, as pausas e os temas de discursiva ficam em `src/data/editalData.ts`. Para mudar a data de início, altere `PROFILE.startDate`. Para incluir ou remover períodos sem estudo, edite `PLAN_BREAKS`; a meta de horas e o "previsto até hoje" se ajustam sozinhos. Para mudar a divisão estimada das questões específicas, edite o campo `questions` das disciplinas `ti` e `crim`. Nos blocos que atendem mais de uma disciplina, o campo `allocation` define como os minutos se dividem no card "Tempo do plano × peso na nota".

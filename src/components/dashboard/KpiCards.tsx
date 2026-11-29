@@ -132,7 +132,7 @@ export function KpiCards() {
         <div className="flex items-baseline justify-between gap-2">
           <span className="num text-3xl font-medium text-ink">
             {fmtHours(minutes)}
-            <span className="text-base text-ink-dim"> / {PROFILE.totalHoursGoal}h</span>
+            <span className="text-base text-ink-dim"> / {fmtHours(GOAL_MINUTES)}</span>
           </span>
           <span className="num text-xs text-ink-muted">{fmtPct((minutes / GOAL_MINUTES) * 100)}</span>
         </div>

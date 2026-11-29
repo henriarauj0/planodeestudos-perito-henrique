@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Flag, PenLine, Play, Plus, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Flag, PenLine, Plane, Play, Plus, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE, SIMULADO_SUNDAYS, WEEKLY_SCHEDULE, trackBlock, trackName } from '../../data/editalData';
 import { useStudyStore } from '../../hooks/useStudyStore';
 import { useNow } from '../../hooks/useNow';
-import { currentWeekIndex, fmtDate, parseISODate, planWeeks, toISODate } from '../../lib/dates';
+import { currentWeekIndex, fmtDate, parseISODate, planBreakFor, plannedMinutesForDate, planWeeks, toISODate } from '../../lib/dates';
 import { TONE } from '../../lib/theme';
 import { cn, fmtHours, pct, toInt } from '../../lib/utils';
 import { AccuracyChip } from '../ui/AccuracyChip';
@@ -58,11 +58,8 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
     }, 0);
   }, [state.sessions, week]);
 
-  const weekPlanned = week.days.reduce((a, d) => {
-    if (d < start || d >= exam) return a;
-    const day = WEEKLY_SCHEDULE.find((x) => x.weekday === d.getDay());
-    return a + (day?.blocks.reduce((b, x) => b + x.minutes, 0) ?? 0);
-  }, 0);
+  const weekPlanned = week.days.reduce((a, d) => (d < start || d >= exam ? a : a + plannedMinutesForDate(d)), 0);
+  const weekBreakDays = week.days.filter((d) => planBreakFor(d)).length;
 
   const sessions = showAll ? state.sessions : state.sessions.slice(0, 12);
 
@@ -81,6 +78,11 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
             <div className="text-xs text-ink-muted">
               {fmtDate(week.monday)} a {fmtDate(week.sunday)} · {fmtHours(weekMinutes)} de {fmtHours(weekPlanned)}
             </div>
+            {weekBreakDays > 0 && (
+              <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-dim">
+                {weekBreakDays === 7 ? 'Semana de viagem' : `${weekBreakDays} dia(s) de viagem`}
+              </div>
+            )}
           </div>
           <Button
             variant="ghost"
@@ -155,15 +157,17 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
           const outOfPlan = d < start;
           const isExam = iso === PROFILE.examDate;
           const isSimulado = SIMULADO_SUNDAYS.includes(iso);
-          const dayLogged = def.blocks.reduce((a, b) => a + (logged.get(`${b.id}|${iso}`) ?? 0), 0);
-          const dayPlanned = def.blocks.reduce((a, b) => a + b.minutes, 0);
+          const pause = planBreakFor(d);
+          const blocks = pause ? [] : def.blocks;
+          const dayLogged = blocks.reduce((a, b) => a + (logged.get(`${b.id}|${iso}`) ?? 0), 0);
+          const dayPlanned = blocks.reduce((a, b) => a + b.minutes, 0);
           return (
             <Card
               key={iso}
               className={cn(
                 'flex flex-col p-3',
                 isToday && 'border-ink-muted',
-                outOfPlan && 'opacity-45',
+                (outOfPlan || pause) && 'opacity-45',
                 isExam && 'border-bad',
               )}
             >
@@ -184,9 +188,18 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
                 </div>
               </div>
 
-              {outOfPlan && <p className="text-xs text-ink-dim">Antes do início do plano (24/11).</p>}
+              {outOfPlan && <p className="text-xs text-ink-dim">Antes do início do plano ({fmtDate(PROFILE.startDate)}).</p>}
 
-              {!outOfPlan && def.blocks.length === 0 && (
+              {!outOfPlan && pause && (
+                <p className="flex flex-1 items-start gap-2 rounded-sm border border-dashed border-line bg-canvas p-3 text-xs text-ink-dim">
+                  <Plane className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {pause.label} ({fmtDate(pause.start)} a {fmtDate(pause.end)}). Sem estudo previsto. Se estudar, use o registro avulso.
+                  </span>
+                </p>
+              )}
+
+              {!outOfPlan && !pause && def.blocks.length === 0 && (
                 <div className="flex flex-1 flex-col gap-2">
                   {isExam ? (
                     <div className="rounded-sm border border-bad bg-canvas p-3 text-sm text-ink">
@@ -196,7 +209,7 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
                   ) : isSimulado ? (
                     <>
                       <div className="rounded-sm border border-line-strong bg-canvas p-3 text-xs text-ink-muted">
-                        <Badge variant="solid" className="mb-2">Simulado quinzenal</Badge>
+                        <Badge variant="solid" className="mb-2">Simulado</Badge>
                         <br />
                         07h00 às 12h00, no horário oficial da prova. Registre a nota na aba Simulados.
                       </div>
@@ -215,9 +228,9 @@ export function WeeklySchedule({ timer, onStart, onOpenTimer }: Props) {
                 </div>
               )}
 
-              {!outOfPlan && (
+              {!outOfPlan && !pause && (
                 <div className="flex flex-col gap-2">
-                  {def.blocks.map((b) => {
+                  {blocks.map((b) => {
                     const tone = TONE[trackBlock(b.disciplineIds[0])];
                     const done = logged.get(`${b.id}|${iso}`) ?? 0;
                     const complete = done >= b.minutes * 0.9;

@@ -30,16 +30,16 @@ export const PROFILE = {
   orgao: 'Polícia Civil do Estado do Acre (PC-AC)',
   banca: 'IDECAN',
   edital: 'Edital nº 001 SEAD/PCAC, de 05/11/2026',
-  /** Início do plano (data local). */
-  startDate: '2026-11-24',
+  /** Início do plano (data local). Replanejado: o plano original começava em 24/11/2026. */
+  startDate: '2026-11-30',
   /** Data da prova (domingo). */
   examDate: '2027-01-24',
   /** 07h00 no Acre (UTC-5) = 12h00 UTC. O Acre não adota horário de verão. */
   examStartUtc: '2027-01-24T12:00:00Z',
   examEndUtc: '2027-01-24T17:00:00Z',
   examTimeLabel: '07h00 às 12h00 (horário do Acre, UTC-5)',
+  /** Horas líquidas de uma semana cheia da grade. A meta total é calculada em lib/dates (descontando a viagem). */
   weeklyHours: 19,
-  totalHoursGoal: 168,
   vagas: '1 vaga imediata (Baixo Acre)',
   discursivaCorrigidas:
     'Discursiva corrigida apenas para 4 candidatos da ampla concorrência + 3 PcD (subitem 11.2), além dos empatados na última posição.',
@@ -396,12 +396,23 @@ export const WEEKLY_SCHEDULE: ScheduleDay[] = [
     name: 'Domingo',
     short: 'Dom',
     blocks: [],
-    note: 'Descanso ou Simulado Quinzenal (07h00 às 12h00, horário oficial da prova)',
+    note: 'Descanso. Nos domingos de simulado: 07h00 às 12h00, horário oficial da prova',
   },
 ];
 
-/** Domingos de simulado quinzenal (semanas 2, 4, 6 e 8). */
-export const SIMULADO_SUNDAYS = ['2026-12-06', '2026-12-20', '2027-01-03', '2027-01-17'];
+/**
+ * Períodos sem estudo previsto (datas inclusivas). Nesses dias a grade não exibe blocos
+ * e as horas não entram na meta nem no "previsto até hoje".
+ */
+export const PLAN_BREAKS: { start: string; end: string; label: string }[] = [
+  { start: '2026-12-11', end: '2026-12-23', label: 'Viagem' },
+];
+
+/**
+ * Domingos de simulado. O de 20/12 caiu na viagem e foi transferido para 10/01:
+ * diagnóstico antes da viagem (06/12) e três simulados semanais na reta final.
+ */
+export const SIMULADO_SUNDAYS = ['2026-12-06', '2027-01-03', '2027-01-10', '2027-01-17'];
 
 // ---------------------------------------------------------------------------
 // Discursiva – temas de Informática Forense para treino aos sábados

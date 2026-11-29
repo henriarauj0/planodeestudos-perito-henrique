@@ -2,10 +2,10 @@ import {
   DISCIPLINES,
   EXAM_BLOCKS,
   OBJECTIVE_MAX,
-  PROFILE,
   TOPIC_STAGE_WEIGHTS,
 } from '../data/editalData';
 import type { AppState, BlockId, Discipline, Simulado, TopicProgress } from '../types';
+import { plannedMinutesTotal } from './dates';
 import { pct } from './utils';
 
 export const EMPTY_TOPIC: TopicProgress = {
@@ -151,5 +151,6 @@ export function simuladoScores(s: Simulado) {
   return { especificos, objetiva, total };
 }
 
-export const GOAL_MINUTES = PROFILE.totalHoursGoal * 60;
+/** Meta de horas = soma da grade do início do plano até a véspera da prova, sem os dias de pausa. */
+export const GOAL_MINUTES = plannedMinutesTotal();
 export { EXAM_BLOCKS };

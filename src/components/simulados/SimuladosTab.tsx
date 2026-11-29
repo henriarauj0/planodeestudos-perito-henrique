@@ -33,7 +33,7 @@ export function SimuladosTab() {
                 <LineChart className="h-4 w-4 text-ink" /> Nota total nos simulados (/200)
               </CardTitle>
               <CardDescription>
-                Objetiva (160) + discursiva (40). Simulados quinzenais: {SIMULADO_SUNDAYS.map((d) => fmtDate(d)).join(', ')}.
+                Objetiva (160) + discursiva (40). Domingos de simulado: {SIMULADO_SUNDAYS.map((d) => fmtDate(d)).join(', ')}.
                 {nextSunday && ` Próximo: ${fmtDate(nextSunday, { day: '2-digit', month: 'long' })}.`}
               </CardDescription>
             </div>

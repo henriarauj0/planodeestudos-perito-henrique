@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { DISCURSIVA_MIN, OBJECTIVE_MIN, PROFILE, TOTAL_MAX } from '../../data/editalData';
+import { DISCURSIVA_MIN, OBJECTIVE_MIN, PLAN_BREAKS, PROFILE, TOTAL_MAX } from '../../data/editalData';
 import { addDays, fmtDate, parseISODate, planWeeks } from '../../lib/dates';
 import { simuladoScores } from '../../lib/metrics';
 import { cn, fmtNum } from '../../lib/utils';
@@ -9,7 +9,7 @@ const W = 720;
 const H = 260;
 const M = { top: 16, right: 16, bottom: 30, left: 36 };
 
-/** Evolução da nota total (/200) ao longo das 9 semanas. Série única: sem legenda, o título a nomeia. */
+/** Evolução da nota total (/200) ao longo das semanas do plano. Série única: sem legenda, o título a nomeia. */
 export function ScoreChart({ simulados }: { simulados: Simulado[] }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
@@ -42,6 +42,19 @@ export function ScoreChart({ simulados }: { simulados: Simulado[] }) {
             </text>
           </g>
         ))}
+        {/* pausas do plano (viagem) */}
+        {PLAN_BREAKS.map((b) => {
+          const a = sx(parseISODate(b.start).getTime());
+          const z = sx(addDays(parseISODate(b.end), 1).getTime());
+          return (
+            <g key={b.start}>
+              <rect x={a} y={M.top} width={Math.max(0, z - a)} height={ih} className="fill-line" opacity={0.45} />
+              <text x={(a + z) / 2} y={M.top + 12} textAnchor="middle" className="fill-ink-dim text-[11px]">
+                {b.label}
+              </text>
+            </g>
+          );
+        })}
         {/* semanas */}
         {weeks.map((w) => (
           <text key={w.index} x={sx(w.monday.getTime() + 3.5 * 86_400_000)} y={H - 8} textAnchor="middle" className="fill-ink-dim text-[11px]">
